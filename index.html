@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Samantha Offline</title>
+<meta name="theme-color" content="#2340ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* VOICE: Samantha's pocket notebook: quick, cheerful drills you can do on a plane
+   IDEA: a stack of flashcards and a Parisian exercise book
+   PICTURE: the current card, big, with Samantha's portrait and the day's progress dots
+   COLOUR and TYPE: cobalt bleu, white, tomato accent; system rounded fonts so it works with no internet
+   LAYOUT: tab bar on top, one card centred; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ff,#0b1030);--card:light-dark(#fff,#141b45);--ink:light-dark(#0e1440,#eef1ff);--mut:light-dark(#5a6290,#a7b0e0);--blue:#2340ff;--blue2:light-dark(#e3e8ff,#1d2766);--hi:light-dark(#2340ff,#9fb0ff);--red:#ff4b3e;--line:light-dark(#dfe3f7,#26306a);--okb:light-dark(#d6f7e4,#174a33);--nob:light-dark(#ffe0dd,#5a1f2a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.big{font-family:ui-rounded,"Arial Rounded MT Bold","Segoe UI Black",system-ui,sans-serif;font-weight:900;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:999px;min-height:46px;padding:0 18px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.b-red{background:var(--red);color:#fff}.b-blue{background:var(--blue);color:#fff}.b-ghost{background:var(--blue2);color:var(--ink)}.b-sm{min-height:38px;padding:0 13px;font-size:15px}
+header{background:var(--blue);color:#fff;padding:calc(16px + env(safe-area-inset-top)) max(5vw,16px) 0}
+.hr{display:flex;align-items:center;gap:14px;max-width:820px;margin:auto}
+.hr svg{width:58px;height:58px;flex:none}
+header h1{font-size:clamp(26px,5vw,36px)}header p{margin:0;opacity:.85;font-size:15px}
+nav{display:flex;gap:6px;max-width:820px;margin:14px auto 0;overflow-x:auto}
+nav button{flex:none;background:transparent;color:#fff;border-radius:14px 14px 0 0;min-height:44px;white-space:nowrap;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:820px;margin:auto;padding:20px max(5vw,16px) 40px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 10px 30px -18px rgba(14,20,64,.45);margin-bottom:18px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--blue2)}.dots i.d{background:var(--blue)}.dots i.c{background:var(--red)}
+.fr{font-size:clamp(34px,7vw,48px);color:var(--hi)}
+.ipa{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:var(--mut)}
+.mut{color:var(--mut)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.ans{margin-top:14px;border-top:2px dashed var(--line);padding-top:14px}
+.rep{margin-top:12px;font-weight:700}.rep span{padding:1px 3px;border-radius:5px}.rep .y{background:var(--okb)}.rep .n{background:var(--nob);text-decoration:underline wavy var(--red)}
+input[type=text],textarea,select{font:inherit;font-size:17px;width:100%;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);padding:10px 14px}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.q{font-size:22px;font-weight:700;margin:6px 0 12px}
+.ok{color:#0b8a4b;font-weight:800}.no{color:var(--red);font-weight:800}
+s{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stats .big{font-size:30px;color:var(--red)}
+.done{text-align:center;padding:30px 10px}
+.done svg{width:120px;height:120px}
+label{display:grid;gap:6px;font-weight:700;margin-top:10px}
+.b-red.on{animation:p 1.2s infinite}@keyframes p{50%{box-shadow:0 0 0 10px rgba(255,75,62,.22)}}
+@media(prefers-reduced-motion:reduce){.b-red.on{animation:none}}
+#eng{max-width:820px;margin:18px auto 0;padding:0 max(5vw,16px)}#eng .card{margin:0;border:2px solid var(--red)}
+.prog{height:14px;border-radius:7px;background:var(--blue2);margin-top:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.scene{display:grid;gap:4px;text-align:left;background:var(--card);color:var(--ink);border-radius:20px;padding:18px;min-height:120px;box-shadow:0 10px 30px -18px rgba(14,20,64,.45);font-weight:400}
+.scene b{font-size:21px;font-weight:900;color:var(--hi)}.stars{color:var(--red);letter-spacing:2px;font-size:18px}
+.log{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.msg{max-width:88%;padding:12px 16px;border-radius:18px}.msg .b-sm{margin-top:8px}
+.sam{background:var(--blue2);align-self:flex-start;border-bottom-left-radius:6px}.me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.gl{font-size:14px;color:var(--mut);margin-top:3px}
+.fb{align-self:flex-end;max-width:94%;border:2px solid var(--line);border-radius:18px;padding:12px 16px}.fb .q{margin:4px 0}
+.task{margin-top:16px;padding:12px 16px;border-radius:14px;background:light-dark(#fff4f3,#2a1730)}
+@media(max-width:520px){.card{padding:18px}.q{font-size:19px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="sam">
+<circle cx="100" cy="100" r="96" fill="#ff4b3e"/><clipPath id="cl"><circle cx="100" cy="100" r="96"/></clipPath>
+<g clip-path="url(#cl)"><path d="M36 200c6-40 34-58 64-58s58 18 64 58z" fill="#fff"/><g fill="#2340ff"><rect x="20" y="160" width="160" height="8"/><rect x="20" y="176" width="160" height="8"/><rect x="20" y="192" width="160" height="8"/></g>
+<rect x="90" y="122" width="20" height="24" rx="8" fill="#f2c4a2"/><path d="M52 106c-4-44 20-68 48-68s54 22 48 68c-2 15-11 24-20 26l-4-44H76l-4 44c-11-2-18-11-20-26z" fill="#2a1a17"/>
+<ellipse cx="100" cy="98" rx="31" ry="36" fill="#f6cfae"/><path d="M67 84c8-24 52-28 66 0-14-9-46-13-66 0z" fill="#2a1a17"/>
+<circle cx="88" cy="98" r="3.8" fill="#1a1230"/><circle cx="112" cy="98" r="3.8" fill="#1a1230"/><circle cx="79" cy="111" r="6" fill="#ff8f86" opacity=".55"/><circle cx="121" cy="111" r="6" fill="#ff8f86" opacity=".55"/>
+<path d="M89 117q11 10 22 0q-11 3-22 0z" fill="#d81e2c"/><circle cx="69" cy="113" r="4" fill="#ffd34d"/><circle cx="131" cy="113" r="4" fill="#ffd34d"/></g></g></defs></svg>
+
+<header>
+<div class="hr"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#sam"/></svg><div><h1>Samantha, offline</h1><p>French with Samantha, no internet needed: role-plays, words, grammar, dictation. Her voice and ears live on your device.</p></div></div>
+<nav role="tablist"><button role="tab" data-t="talk" aria-selected="true">Talk</button><button role="tab" data-t="words" aria-selected="false">Words</button><button role="tab" data-t="gram" aria-selected="false">Grammar</button><button role="tab" data-t="dict" aria-selected="false">Dictée</button><button role="tab" data-t="mist" aria-selected="false">My mistakes</button><button role="tab" data-t="sync" aria-selected="false">Settings</button></nav>
+</header>
+<div id="eng" hidden></div>
+<main id="main"></main>
+
+<script>
+{
+const $=id=>document.getElementById(id), main=$('main');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* Starter B1 words (used until you import your own from the online app) */
+const STARTER=[["un rendez-vous","/ʁɑ̃.de.vu/","an appointment","J'ai un rendez-vous chez le médecin à dix heures.","I have a doctor's appointment at ten."],["le boulot","/bu.lo/","job, work (informal)","Je sors du boulot à dix-huit heures.","I finish work at six."],["se débrouiller","/sə de.bʁu.je/","to manage, to get by","Ne t'inquiète pas, je me débrouille.","Don't worry, I'll manage."],["un embouteillage","/ɑ̃.bu.tɛ.jaʒ/","a traffic jam","Il y avait un embouteillage énorme ce matin.","There was a huge traffic jam this morning."],["d'ailleurs","/da.jœʁ/","besides, by the way","D'ailleurs, tu as vu le film ?","By the way, did you see the film?"],["une facture","/fak.tyʁ/","a bill","Je dois payer la facture d'électricité.","I have to pay the electricity bill."],["s'habituer à","/sa.bi.tɥe a/","to get used to","Je me suis vite habitué à la chaleur.","I quickly got used to the heat."],["un quartier","/kaʁ.tje/","a neighbourhood","Mon quartier est très animé le soir.","My neighbourhood is lively at night."],["épuisé","/e.pɥi.ze/","exhausted","Après cette semaine, je suis épuisée.","After this week I'm exhausted."],["avoir la flemme","/a.vwaʁ la flɛm/","to not be bothered","J'ai la flemme de faire la cuisine ce soir.","I can't be bothered to cook tonight."],["un souvenir","/su.və.niʁ/","a memory","C'est un de mes meilleurs souvenirs d'enfance.","It's one of my best childhood memories."],["une ambiance","/ɑ̃.bjɑ̃s/","an atmosphere, a vibe","Il y a une super ambiance dans ce bar.","There's a great vibe in this bar."],["se plaindre","/sə plɛ̃dʁ/","to complain","Il se plaint tout le temps de son chef.","He complains about his boss all the time."],["pourtant","/puʁ.tɑ̃/","yet, however","Il fait froid, pourtant il est en tee-shirt.","It's cold, yet he's in a T-shirt."],["un congé","/kɔ̃.ʒe/","a day off, leave","Je prends trois jours de congé en mai.","I'm taking three days off in May."],["à mon avis","/a mɔ̃.n‿a.vi/","in my opinion","À mon avis, c'est une bonne idée.","In my opinion it's a good idea."],["gênant","/ʒɛ.nɑ̃/","awkward, embarrassing","C'était un peu gênant de le revoir.","It was a bit awkward to see him again."],["économiser","/e.kɔ.nɔ.mi.ze/","to save (money)","J'économise pour partir en vacances.","I'm saving to go on holiday."],["un loyer","/lwa.je/","rent","Le loyer à Paris est très cher.","Rent in Paris is very expensive."],["se rendre compte","/sə ʁɑ̃dʁ kɔ̃t/","to realise","Je me suis rendu compte de mon erreur.","I realised my mistake."],["un échec","/e.ʃɛk/","a failure","Un échec, ce n'est pas la fin du monde.","A failure isn't the end of the world."],["une grève","/ɡʁɛv/","a strike","Il y a une grève des trains demain.","There's a train strike tomorrow."],["ça vaut le coup","/sa vo lə ku/","it's worth it","Va voir ce musée, ça vaut le coup !","Go see this museum, it's worth it!"],["un entretien","/ɑ̃.tʁə.tjɛ̃/","a (job) interview","J'ai un entretien d'embauche lundi.","I have a job interview on Monday."],["emprunter","/ɑ̃.pʁœ̃.te/","to borrow","Je peux t'emprunter ton vélo ?","Can I borrow your bike?"],["tant pis","/tɑ̃ pi/","too bad, never mind","Il n'y a plus de croissants ? Tant pis.","No more croissants? Never mind."],["un séjour","/se.ʒuʁ/","a stay, a trip","On a fait un séjour à Lyon.","We had a stay in Lyon."],["rater","/ʁa.te/","to miss, to fail","J'ai raté mon train de deux minutes.","I missed my train by two minutes."],["faire la grasse matinée","/fɛʁ la ɡʁɑs ma.ti.ne/","to sleep in","Samedi, je fais la grasse matinée.","On Saturday I sleep in."],["un défi","/de.fi/","a challenge","Apprendre une langue, c'est un beau défi.","Learning a language is a great challenge."],["se détendre","/sə de.tɑ̃dʁ/","to relax","Le soir, je lis pour me détendre.","In the evening I read to relax."],["faire la queue","/fɛʁ la kø/","to queue","On a fait la queue pendant une heure.","We queued for an hour."],["avoir du mal à","/a.vwaʁ dy mal a/","to struggle to","J'ai du mal à me lever le matin.","I struggle to get up in the morning."],["inquiet","/ɛ̃.kjɛ/","worried","Elle est inquiète pour son examen.","She's worried about her exam."],["en avoir marre","/ɑ̃.n‿a.vwaʁ maʁ/","to be fed up","J'en ai marre de la pluie !","I'm fed up with the rain!"],["quand même","/kɑ̃ mɛm/","still, all the same","Il pleuvait, mais on est sortis quand même.","It was raining but we went out anyway."],["un voisin","/vwa.zɛ̃/","a neighbour","Mon voisin joue du piano tous les soirs.","My neighbour plays piano every evening."],["bouleversé","/bul.vɛʁ.se/","deeply moved, shaken","J'ai été bouleversé par ce film.","I was deeply moved by this film."],["davantage","/da.vɑ̃.taʒ/","more","Il faudrait dormir davantage.","We should sleep more."],["coûteux","/ku.tø/","costly","C'est un projet très coûteux.","It's a very costly project."]].map(([fr,ipa,en,ex,exen])=>({fr,ipa,en,ex,exen,tip:''}));
+
+/* B1 to B2 grammar drills */
+const DRILLS=[["Hier, je ___ (aller) au cinéma avec Léa.",["suis allé","suis allée"],"Aller takes être in the passé composé, and the participle agrees with the subject."],["Quand j'étais petit, je ___ (jouer) au foot tous les jours.",["jouais"],"Imparfait for a repeated habit in the past."],["Il faut que tu ___ (venir) demain.",["viennes"],"Il faut que + subjonctif."],["Je veux que vous ___ (faire) attention.",["fassiez"],"Vouloir que + subjonctif; faire → que vous fassiez."],["Tu vas à Paris ? Oui, j'___ vais la semaine prochaine.",["y"],"Y replaces à + a place."],["Tu veux du café ? Oui, j'___ veux bien.",["en"],"En replaces de / du / des + a thing."],["Les fleurs que j'ai ___ (acheter) sont belles.",["achetées"],"With avoir, the participle agrees with a direct object placed before it (que = les fleurs)."],["Elle s'est ___ (lever) tôt ce matin.",["levée"],"Pronominal verbs take être: the participle agrees with elle."],["Si j'avais le temps, je ___ (voyager) plus.",["voyagerais"],"Si + imparfait → conditionnel."],["Si tu viens, on ___ (aller) au resto.",["ira"],"Si + présent → futur."],["Quand tu ___ (arriver), appelle-moi.",["arriveras"],"French uses the future after quand for a future action (English uses present)."],["Je pense souvent à mon frère. Je pense souvent à ___.",["lui"],"Penser à + a person → à lui / à elle, not « lui pense »."],["Je travaille ___ Portugal.",["au"],"Masculine countries: au (au Portugal, au Japon)."],["Elle habite ___ Israël.",["en"],"Countries starting with a vowel: en (en Israël, en Iran)."],["J'habite ici ___ trois ans (and I still live here).",["depuis"],"Depuis + présent for something that is still going on."],["J'ai vécu à Lyon ___ deux ans, puis je suis parti.",["pendant"],"Pendant for a finished period."],["C'est la femme ___ je t'ai parlé.",["dont"],"Parler de → dont."],["Le livre ___ je lis est passionnant.",["que"],"Que = direct object of the verb (je lis le livre)."],["La ville ___ je suis né est petite.",["où"],"Où for a place (or a time)."],["Demain, nous ___ (avoir) une réunion.",["aurons"],"Futur of avoir: j'aurai, nous aurons."],["Bien qu'il ___ (pleuvoir), on sort.",["pleuve"],"Bien que + subjonctif."],["Je n'ai ___ mangé depuis ce matin.",["rien"],"Ne… rien = nothing."],["Elle est plus grande ___ sa sœur.",["que"],"Plus … que for comparisons."],["C'est le ___ film de l'année ! (bon)",["meilleur"],"Bon → meilleur, never « plus bon »."],["Il parle ___ que moi. (bien)",["mieux"],"Bien → mieux (adverb), bon → meilleur (adjective)."],["Je me suis ___ (laver) les mains.",["lavé"],"No agreement: the direct object (les mains) comes after the verb."],["Tu ___ (pouvoir) m'aider, s'il te plaît ?",["pourrais"],"Conditionnel to ask politely."],["C'est ___ problème important.",["un"],"Problème is masculine, even though it ends in -e."],["Je ne bois pas ___ café.",["de"],"After a negation, du / de la / des → de."],["Elle a ___ (prendre) le train de 8 h.",["pris"],"Prendre → pris."],["Je viens ___ finir mon travail.",["de"],"Venir de + infinitif = just did something."],["Avant ___ partir, ferme la porte.",["de"],"Avant de + infinitif."]].map(([q,a,why])=>({q,a,why}));
+
+/* ---------- storage ---------- */
+const KEY='samantha-offline-v1';
+let ST;try{ST=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ST=Object.assign({words:[],mistakes:[],cards:{},newDay:'',newCount:0,drill:{},voice:'',voiceMode:'samantha',rate:0.95,streak:0,last:'',scenes:{},dic:{n:0,ok:0},pron:[]},ST||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const allWords=()=>{const seen=new Set(),out=[];for(const w of [...ST.words.slice().reverse(),...STARTER]){if(!w.fr||seen.has(w.fr))continue;seen.add(w.fr);out.push(w)}return out};
+function markActive(){const t=today();if(ST.last===t)return;ST.streak=ST.last===addDays(t,-1)?ST.streak+1:1;ST.last=t;save()}
+
+/* ---------- voice: Samantha's own voice once downloaded, otherwise a female device voice ---------- */
+let E=null;
+const hasTTS='speechSynthesis' in window;
+const frVoices=()=>hasTTS?speechSynthesis.getVoices().filter(v=>/^fr[-_]FR/i.test(v.lang)):[];
+const FEM=/audrey|aur[ée]lie|marie|julie|c[ée]line|virginie|denise|hortense|am[ée]lie|google fran|eloise|vivienne|brigitte|chantal|sandy|flo|jacqueline|shelley|ar[ia]a?/i;
+function pickVoice(){const vs=frVoices();return vs.find(v=>v.name===ST.voice)||vs.find(v=>FEM.test(v.name))||null}
+const engReady=()=>!!(E&&E.engine.ready)&&ST.voiceMode!=='device';
+function deviceSay(text,rate){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';const v=pickVoice()||frVoices()[0];if(v)u.voice=v;u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}})}
+async function say(text,slow){const rate=(+ST.rate||.95)*(slow?.85:1);
+ if(engReady()){try{E.audio();await E.speak(text,rate);return}catch(e){}}
+ if(hasTTS)await deviceSay(text,rate)}
+function hush(){try{E&&E.stop()}catch(e){}try{hasTTS&&speechSynthesis.cancel()}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{E&&E.audio()}catch(e){}},{passive:true});
+
+/* ---------- Samantha listens: record, then Whisper on the device (or the browser's recognition) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const toks=s=>(s.toLowerCase().replace(/[’']/g,' ').match(/[\p{L}\p{N}]+/gu)||[]);
+function score(tgt,said){const a=toks(tgt).map(x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'')),b=toks(said).map(x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'')),n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}return hit}
+async function recorder(){
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+ const mr=new MediaRecorder(stream),chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mr.start();
+ const useEngine=!!(E&&E.engine.ready);let rg=null,heard='';
+ if(!useEngine&&SR){try{rg=new SR();rg.lang='fr-FR';rg.onresult=e=>{heard=[...e.results].map(x=>x[0].transcript).join(' ')};rg.onerror=()=>{};rg.start()}catch(e){rg=null}}
+ return{stop:()=>new Promise(res=>{mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});let text='';
+   if(useEngine){try{text=await E.transcribe(await E.to16k(blob))}catch(e){text=''}}
+   else if(rg){try{rg.stop()}catch(e){}await new Promise(r=>setTimeout(r,700));text=heard}
+   res({blob,text})};try{mr.requestData()}catch(e){}mr.stop()})}}
+function micBtn(label,onResult,out){const b=el('button','b-red b-sm',label);let rec=null;
+ b.onclick=async()=>{if(b.disabled)return;
+  if(rec){const r=rec;rec=null;b.disabled=true;b.classList.remove('on');b.textContent='Samantha listens…';if(out)out.textContent='';const res=await r.stop();b.disabled=false;b.textContent=label;onResult(res);return}
+  hush();try{rec=await recorder();b.textContent='Stop';b.classList.add('on');if(out)out.textContent='Speak now, then press Stop.'}catch(e){if(out)out.textContent='No microphone available here: type your answer, or repeat out loud.'}};
+ return b}
+function diffView(tgt,said){const hit=score(tgt,said),words=tgt.replace(/[’']/g,' ').match(/[\p{L}\p{N}]+/gu)||[];const d=el('div','rep');words.forEach((w,k)=>d.append(el('span',hit[k]?'y':'n',w),' '));return{d,pc:Math.round(100*hit.filter(Boolean).length/(hit.length||1))}}
+function practice(text){
+ const box=el('div');const r=el('div','row');const out=el('div','small mut');let url=null;
+ const l=el('button','b-ghost b-sm','Listen');l.onclick=()=>say(text,true);
+ const play=el('button','b-ghost b-sm','Play me');play.hidden=true;play.onclick=()=>{if(url)new Audio(url).play().catch(()=>{})};
+ const rec=micBtn('Repeat after me',({blob,text:heard})=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);play.hidden=false;
+   if(!heard){out.textContent='Press Play me and compare with Listen: same rhythm, same vowels?';return}
+   const{d,pc}=diffView(text,heard);ST.pron.push(pc);ST.pron=ST.pron.slice(-60);save();
+   out.textContent='';out.append(d,el('div','',`${pc}% · ${pc>=95?'Parfait, très parisien !':pc>=75?'Pas mal ! Redo the red words.':'Listen again, slowly, then retry.'} I heard: “${heard}”`))},out);
+ r.append(l,rec,play);box.append(r,out);return box}
+
+/* ---------- download card: Samantha's voice and ears ---------- */
+let prog={d:0,t:0};
+function renderEng(){const box=$('eng');if(!box)return;box.innerHTML='';const s=E?E.engine.state:'unsupported';
+ if(s==='ready'||s==='unknown'){box.hidden=true;return}box.hidden=false;const c=el('section','card eng');
+ if(s==='unsupported'){c.append(el('b','','Samantha\'s own voice needs the installed app.'),el('p','small mut','Open this app from its web address (not as a file) to download her voice. Until then, your device\'s voice is used and may be a man\'s.'))}
+ else if(s==='missing'){c.append(el('h3','','Give Samantha her voice and ears'),el('p','small',`One download of about ${prog.mb||177} MB (use Wi-Fi). Then her French voice from France and her speech recognition run on this device, with no internet.`));
+  const b=el('button','b-red','Download now');b.onclick=()=>{E.download((d,t)=>{prog.d=d;prog.t=t;const p=$('engp');if(p){p.firstChild.style.width=(100*d/t).toFixed(1)+'%';$('engt').textContent=`${(d/1e6).toFixed(0)} / ${(t/1e6).toFixed(0)} MB`}}).catch(()=>{})};
+  const r=el('div','row');r.append(b);c.append(r);if(E.engine.error)c.append(el('p','small no',E.engine.error+' Check the connection and try again.'))}
+ else if(s==='downloading'){c.append(el('b','','Downloading Samantha…'));const p=el('div','prog');p.id='engp';const i=el('i');i.style.width=(prog.t?100*prog.d/prog.t:0)+'%';p.append(i);const tx=el('div','small mut',prog.t?`${(prog.d/1e6).toFixed(0)} / ${(prog.t/1e6).toFixed(0)} MB`:'');tx.id='engt';c.append(p,tx)}
+ else if(s==='loading'){c.append(el('b','','Waking Samantha up…'),el('p','small mut','A few seconds.'))}
+ else{c.append(el('b','no','Samantha\'s voice could not start on this device.'),el('p','small mut',(E.engine.error||'')+' The device voice is used instead.'))}
+ box.append(c)}
+
+/* ---------- words (spaced repetition) ---------- */
+const GAP=[0,1,2,4,8,16,32];
+function queue(){const t=today();if(ST.newDay!==t){ST.newDay=t;ST.newCount=0}
+ const ws=allWords(),due=ws.filter(w=>ST.cards[w.fr]&&ST.cards[w.fr].due<=t),fresh=ws.filter(w=>!ST.cards[w.fr]).slice(0,Math.max(0,5-ST.newCount));return[...fresh,...due]}
+function words(){
+ main.innerHTML='';const q=queue(),c=el('section','card');
+ const learned=Object.keys(ST.cards).length,mastered=Object.values(ST.cards).filter(x=>x.box>=4).length;
+ const st=el('div','stats');[[q.length,'cards left today'],[learned,'words seen'],[ST.streak,'day streak']].forEach(([v,l])=>{const d=el('div');d.append(el('div','big',String(v)),el('div','small mut',l));st.append(d)});
+ if(!q.length){c.className='card done';c.innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#sam"/></svg>';c.append(el('h2','','Bravo, all done for today!'),el('p','mut',`${mastered} words mastered. Try Grammar or My mistakes, or come back tomorrow.`));main.append(c,stCard(st));return}
+ const w=q[0],isNew=!ST.cards[w.fr],rev=!isNew&&ST.cards[w.fr].box%2===1;
+ const dots=el('div','dots');for(let i=0;i<Math.min(q.length,30);i++)dots.append(el('i',i===0?'c':''));
+ c.append(dots,el('div','small mut',isNew?'New word':'Review'));
+ if(rev){c.append(el('div','q','How do you say: '+w.en+' ?'))}else{c.append(el('div','fr big',w.fr))}
+ const ans=el('div','ans');ans.hidden=true;
+ if(rev)ans.append(el('div','fr big',w.fr));
+ ans.append(el('div','ipa',w.ipa+(rev?'':' · '+w.en)),el('p','',w.ex),el('div','small mut',w.exen));if(w.tip)ans.append(el('div','small mut','Tip: '+w.tip));
+ ans.append(practice(w.fr+'. '+w.ex));
+ const g=el('div','row');const again=el('button','b-ghost','Again'),got=el('button','b-blue',isNew?'Got it':'I knew it');
+ again.onclick=()=>grade(w,false,isNew);got.onclick=()=>grade(w,true,isNew);g.append(again,got);ans.append(g);
+ const show=el('button','b-red','Show answer');show.onclick=()=>{show.remove();ans.hidden=false;if(!rev)say(w.fr)};
+ const r=el('div','row');const lis=el('button','b-ghost','Listen');lis.onclick=()=>say(w.fr);if(!rev)r.append(lis);r.append(show);
+ c.append(r,ans);main.append(c,stCard(st));
+}
+const stCard=st=>{const c=el('section','card');c.append(st);return c};
+function grade(w,ok,isNew){const t=today(),cur=ST.cards[w.fr]||{box:0};const box=ok?Math.min(cur.box+1,GAP.length-1):1;
+ ST.cards[w.fr]={box,due:ok?addDays(t,GAP[box]):t};if(isNew)ST.newCount++;
+ if(!ok&&!isNew){/* stays due today, goes to the back */ST.cards[w.fr].due=t}
+ markActive();save();words()}
+
+/* ---------- grammar ---------- */
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim();
+const flat=s=>norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+function gram(){
+ main.innerHTML='';const t=today();
+ const order=DRILLS.map((d,i)=>({d,i,s:ST.drill[i]||{n:0,ok:0,due:''}})).filter(x=>!x.s.due||x.s.due<=t).sort((a,b)=>a.s.ok-b.s.ok||a.i-b.i);
+ const c=el('section','card');
+ const total=DRILLS.length,ok=DRILLS.filter((d,i)=>(ST.drill[i]||{}).ok>=2).length;
+ c.append(el('div','small mut',`Exercise book · ${ok}/${total} rules solid`));
+ if(!order.length){c.append(el('h2','','Toutes les règles sont révisées !'),el('p','mut','Come back tomorrow for the next round.'));main.append(c);return}
+ const x=order[(Math.random()*Math.min(order.length,4))|0];
+ const [pre,post]=x.d.q.split('___');const q=el('div','q');q.append(pre||'');const inp=el('input');inp.type='text';inp.autocapitalize='off';inp.autocomplete='off';inp.setAttribute('aria-label','Answer');inp.style.cssText='display:inline-block;width:11em;margin:0 4px';q.append(inp,post||'');
+ const fb=el('div','ans');fb.hidden=true;const r=el('div','row');const chk=el('button','b-red','Check'),nxt=el('button','b-blue','Next');nxt.hidden=true;
+ const check=()=>{const v=norm(inp.value);if(!v)return;const good=x.d.a.some(a=>norm(a)===v),close=!good&&x.d.a.some(a=>flat(a)===flat(v));
+  const s=ST.drill[x.i]||{n:0,ok:0,due:''};s.n++;if(good){s.ok++;s.due=addDays(t,s.ok>=3?7:s.ok)}else{s.ok=0;s.due=t}ST.drill[x.i]=s;markActive();save();
+  const full=x.d.q.replace('___',x.d.a[0]);fb.innerHTML='';fb.hidden=false;
+  fb.append(el('div',good?'ok':'no',good?'Exact !':close?'Almost: watch the accents. Answer: '+x.d.a.join(' / '):'Answer: '+x.d.a.join(' / ')),el('p','',x.d.why),practice(full.replace(/\s*\(.*?\)/g,'')));
+  chk.hidden=true;nxt.hidden=false;nxt.focus()};
+ chk.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chk.hidden?gram():check()}});nxt.onclick=gram;
+ r.append(chk,nxt);c.append(q,r,fb);main.append(c);setTimeout(()=>inp.focus(),50)}
+
+/* ---------- my mistakes (from the online calls) ---------- */
+function mist(){
+ main.innerHTML='';const c=el('section','card');
+ if(!ST.mistakes.length){c.append(el('h2','','No mistakes imported yet'),el('p','mut','After a call with Samantha online, press "Offline pack" in the online app, then paste it in Settings here. Your own mistakes become exercises.'));main.append(c);return}
+ const m=ST.mistakes[(Math.random()*ST.mistakes.length)|0];
+ c.append(el('div','small mut','Something you once said. Fix it:'),el('div','q',m.wrong));
+ const inp=el('input');inp.type='text';inp.placeholder='The correct version…';inp.setAttribute('aria-label','Correction');const fb=el('div','ans');fb.hidden=true;
+ const r=el('div','row');const chk=el('button','b-red','Check'),nx=el('button','b-blue','Another one');
+ const check=()=>{const good=flat(inp.value)===flat(m.right);fb.innerHTML='';fb.hidden=false;fb.append(el('div',good?'ok':'no',good?'Exact !':'Correct version:'),el('div','q',m.right),el('p','mut',m.why||''),practice(m.right));markActive();save()};
+ chk.onclick=check;nx.onclick=mist;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+ r.append(chk,nx);c.append(inp,r,fb);main.append(c);
+ const all=el('section','card');all.append(el('h3','',`All ${ST.mistakes.length} saved corrections`));
+ for(const x of ST.mistakes.slice().reverse()){const p=el('p','small');p.append(el('s','',x.wrong),' → ',el('b','',x.right));all.append(p)}main.append(all)}
+
+/* ---------- Talk: role-play conversations with Samantha (no internet needed) ---------- */
+const T=(s,sen,task,model,keys)=>({s,sen,task,model,keys});
+const SCENES=[
+ {id:'cafe',t:'Au café',en:'Order breakfast in a Parisian café',turns:[
+  T("Bonjour ! Qu'est-ce que je vous sers ?","Hello! What can I get you?","Order a coffee and a croissant, politely.","Je voudrais un café et un croissant, s'il vous plaît.",[["voudrais","veux","prendrai","prends","aimerais","vais prendre"],["cafe"],["croissant"]]),
+  T("Sur place ou à emporter ?","For here or to take away?","Say you'll have it here.","Sur place, s'il vous plaît.",[["sur place","ici"]]),
+  T("Et avec ceci ?","Anything else?","Say that's all, thank you.","Ce sera tout, merci.",[["c'est tout","ce sera tout","ca sera tout","rien d'autre"],["merci"]]),
+  T("Ça fait cinq euros vingt.","That's five euros twenty.","Ask if you can pay by card.","Je peux payer par carte ?",[["payer","regler"],["carte"]]),
+  T("Bien sûr ! Bonne journée !","Of course! Have a nice day!","Thank her and wish her a good day too.","Merci, bonne journée à vous aussi !",[["merci"],["vous aussi","egalement","a vous","pareillement"]])]},
+ {id:'week',t:'Ton week-end',en:'Chat with Samantha about your weekend',turns:[
+  T("Alors, t'as fait quoi ce week-end ?","So, what did you do this weekend?","Say you went to the beach with friends.","Je suis allé à la plage avec des amis.",[["suis alle","suis allee","on est alle","on est alles"],["plage"],["amis","copains","potes"]]),
+  T("Trop bien ! Il faisait beau ?","So cool! Was the weather nice?","Say yes, it was sunny, but a bit windy.","Oui, il y avait du soleil, mais un peu de vent.",[["soleil","beau"],["vent"]]),
+  T("Et le soir, vous êtes sortis ?","And in the evening, did you go out?","Say you had dinner at a restaurant.","Oui, on a dîné au restaurant.",[["dine","mange"],["restaurant","resto"]]),
+  T("Vous avez mangé quoi ?","What did you eat?","Say you ate fish and you loved it.","On a mangé du poisson, j'ai adoré !",[["poisson"],["adore"]]),
+  T("Miam ! Et ce week-end, tu fais quoi ?","Yum! And this weekend, what are you doing?","Say you're going to rest at home.","Je vais me reposer à la maison.",[["vais"],["reposer"]])]},
+ {id:'doc',t:'Chez le médecin',en:'Explain your symptoms to a doctor',turns:[
+  T("Bonjour, asseyez-vous. Qu'est-ce qui ne va pas ?","Hello, have a seat. What's wrong?","Say you've had a headache since yesterday.","J'ai mal à la tête depuis hier.",[["mal a la tete"],["depuis"],["hier"]]),
+  T("Vous avez de la fièvre ?","Do you have a fever?","Say yes, a little, about 38 degrees.","Oui, un peu, environ trente-huit degrés.",[["oui"],["peu"],["38","trente huit"]]),
+  T("Vous prenez des médicaments en ce moment ?","Are you taking any medication at the moment?","Say no, you're not taking any medication.","Non, je ne prends pas de médicaments.",[["non"],["prends pas","prends aucun","prends rien"]]),
+  T("Bon, reposez-vous et buvez beaucoup d'eau. Vous travaillez demain ?","OK, rest and drink a lot of water. Are you working tomorrow?","Say yes, but you can work from home.","Oui, mais je peux travailler de chez moi.",[["peux"],["chez moi","a la maison","teletravail"]]),
+  T("Parfait. Revenez si ça ne va pas mieux dans trois jours.","Perfect. Come back if it's not better in three days.","Thank the doctor and say goodbye.","Merci docteur, au revoir !",[["merci"],["revoir"]])]},
+ {id:'gare',t:'À la gare',en:'Buy a train ticket to Lyon',turns:[
+  T("Bonjour, je peux vous aider ?","Hello, can I help you?","Say you'd like a ticket to Lyon.","Je voudrais un billet pour Lyon, s'il vous plaît.",[["voudrais","veux","aimerais"],["billet"],["lyon"]]),
+  T("Aller simple ou aller-retour ?","One way or return?","Ask for a return ticket.","Un aller-retour, s'il vous plaît.",[["aller retour"]]),
+  T("Vous voulez partir quand ?","When do you want to leave?","Say tomorrow morning, around nine.","Demain matin, vers neuf heures.",[["demain"],["matin"],["9","neuf"]]),
+  T("Il y a un train à neuf heures quatre. Première ou seconde classe ?","There's a train at 9:04. First or second class?","Say second class, it's cheaper.","En seconde, c'est moins cher.",[["seconde","deuxieme","2e"],["moins cher"]]),
+  T("Voilà votre billet. Bon voyage !","Here's your ticket. Have a good trip!","Thank her and ask which platform the train leaves from.","Merci ! Le train part de quel quai ?",[["merci"],["quai","voie"]])]},
+ {id:'appart',t:'Visiter un appartement',en:'Call about a flat to rent',turns:[
+  T("Allô, vous appelez pour l'appartement ?","Hello, are you calling about the flat?","Say yes, and ask if it's still available.","Oui, est-ce qu'il est toujours disponible ?",[["toujours","encore"],["disponible","libre"]]),
+  T("Oui ! C'est un deux-pièces de quarante mètres carrés.","Yes! It's a two-room flat of forty square metres.","Ask how much the rent is.","Quel est le montant du loyer ?",[["loyer","combien","prix"]]),
+  T("Mille deux cents euros, charges comprises.","1,200 euros, bills included.","Say it's a bit expensive, and ask if there's a balcony.","C'est un peu cher. Il y a un balcon ?",[["cher"],["balcon"]]),
+  T("Oui, un petit balcon. Vous voulez le visiter ?","Yes, a small balcony. Would you like to visit it?","Say yes, and ask if Saturday morning is possible.","Oui, est-ce que samedi matin, c'est possible ?",[["samedi"],["matin"],["possible"]]),
+  T("Samedi, dix heures, ça vous va ?","Saturday at ten, does that suit you?","Say perfect, see you on Saturday.","Parfait, à samedi !",[["parfait","d'accord","ca me va","tres bien"],["samedi"]])]},
+ {id:'resto',t:'Au restaurant',en:'Order dinner and politely complain',turns:[
+  T("Bonsoir ! Vous avez réservé ?","Good evening! Do you have a reservation?","Say yes, a table for two in the name of Martin.","Oui, une table pour deux au nom de Martin.",[["table"],["deux","2"],["nom"]]),
+  T("Très bien. Vous avez choisi ?","Very good. Have you decided?","Order the steak, well done.","Je vais prendre le steak, bien cuit.",[["prendre","voudrais","prends"],["steak"],["bien cuit"]]),
+  T("Et comme boisson ?","And to drink?","Ask for a bottle of sparkling water.","Une bouteille d'eau gazeuse, s'il vous plaît.",[["bouteille"],["eau"],["gazeuse","petillante"]]),
+  T("Voilà votre steak. Tout va bien ?","Here's your steak. Is everything all right?","Politely say the steak isn't cooked enough.","Excusez-moi, mais le steak n'est pas assez cuit.",[["excuse","pardon","desole"],["pas assez cuit","trop saignant"]]),
+  T("Oh, pardon ! Je vous en apporte un autre tout de suite.","Oh, sorry! I'll bring you another one right away.","Say no problem, thank you very much.","Ce n'est pas grave, merci beaucoup.",[["pas de probleme","pas grave","aucun probleme"],["merci"]])]},
+ {id:'job',t:"Entretien d'embauche",en:'A job interview in French',turns:[
+  T("Bonjour ! Pouvez-vous vous présenter en quelques mots ?","Hello! Can you introduce yourself in a few words?","Say your name, that you live in Israel and work in tech.","Je m'appelle Alex, j'habite en Israël et je travaille dans la tech.",[["appelle","suis"],["habite","vis"],["israel"],["travaille"]]),
+  T("Pourquoi voulez-vous travailler chez nous ?","Why do you want to work with us?","Say the company is innovative and you want to learn.","Parce que votre entreprise est innovante et que je veux apprendre.",[["parce que","car"],["entreprise","societe","boite"],["apprendre"]]),
+  T("Quelle est votre plus grande qualité ?","What is your greatest strength?","Say you're organised and curious.","Je suis organisé et curieux.",[["organise"],["curieu"]]),
+  T("Et votre plus grand défaut ?","And your greatest weakness?","Say you're sometimes too much of a perfectionist.","Je suis parfois trop perfectionniste.",[["parfois","quelquefois","un peu"],["perfectionniste"]]),
+  T("Vous avez des questions pour moi ?","Do you have any questions for me?","Ask when you will get an answer.","Oui, quand est-ce que j'aurai une réponse ?",[["quand"],["reponse"]])]},
+ {id:'avis',t:'Donner son avis',en:'Debate social media with Samantha',turns:[
+  T("Moi, je trouve que les réseaux sociaux, c'est une perte de temps. Et toi ?","I think social media is a waste of time. And you?","Say you partly agree, but it's useful for keeping in touch.","Je suis d'accord en partie, mais c'est utile pour garder le contact.",[["d'accord"],["mais"],["utile"],["contact"]]),
+  T("Ah bon ? Tu passes combien de temps dessus par jour ?","Really? How much time do you spend on it a day?","Say about an hour, maybe more.","À peu près une heure, peut-être plus.",[["peu pres","environ"],["heure"]]),
+  T("Tu penses que c'est mauvais pour les jeunes ?","Do you think it's bad for young people?","Say you think it can be dangerous if they use it too much.","Je pense que ça peut être dangereux s'ils les utilisent trop.",[["pense","crois","trouve"],["dangereux"],["trop"]]),
+  T("Alors, qu'est-ce qu'il faudrait faire, selon toi ?","So what should be done, in your opinion?","Say parents should set limits (use « il faudrait que »).","Il faudrait que les parents fixent des limites.",[["faudrait"],["parents"],["limite"]]),
+  T("Pas bête ! On en reparle demain ?","Not bad! Shall we talk about it again tomorrow?","Say yes, with pleasure, see you tomorrow.","Oui, avec plaisir, à demain !",[["plaisir","volontiers"],["demain"]])]},
+];
+const GOOD=['Super !','Parfait !','Génial, bien dit !','Oh là là, très bien !','Bravo, très naturel !'];
+const fl=s=>' '+norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/-/g,' ').replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+let scene=null;
+const samOf=t=>({k:'sam',text:t.s,en:t.sen});
+function startScene(s){scene={s,i:0,pts:0,phase:'ask',log:[samOf(s.turns[0])]};talk();say(s.turns[0].s)}
+function talk(){
+ main.innerHTML='';
+ if(scene)return sceneView();
+ const h=el('section','card');h.append(el('h2','','Parle avec Samantha'),el('p','mut','Pick a situation. Samantha speaks, you answer out loud (or type). She checks your answer and gives you the natural way to say it.'));main.append(h);
+ const g=el('div','grid');
+ for(const s of SCENES){const c=el('button','scene');const best=ST.scenes[s.id]||0;c.append(el('b','',s.t),el('span','small mut',s.en),el('span','stars','★'.repeat(best)+'☆'.repeat(3-best)));c.onclick=()=>startScene(s);g.append(c)}
+ main.append(g)}
+function sceneView(){
+ const {s}=scene,c=el('section','card'),top=el('div','row');top.style.marginTop='0';
+ const back=el('button','b-ghost b-sm','Leave');back.onclick=()=>{hush();scene=null;talk()};
+ top.append(el('h2','',s.t),el('span','small mut',`${Math.min(scene.i+(scene.phase==='ask'?1:0),s.turns.length)} / ${s.turns.length}`),back);c.append(top);
+ const log=el('div','log');
+ scene.log.forEach((m,k)=>{const last=k===scene.log.length-1;
+  if(m.k==='sam'){const b=el('div','msg sam');b.append(el('div','',m.text),el('div','gl',m.en));if(last){const rl=el('button','b-ghost b-sm','Listen again');rl.onclick=()=>say(m.text);b.append(rl)}log.append(b)}
+  else if(m.k==='me')log.append(el('div','msg me',m.text));
+  else{const fb=el('div','fb');fb.append(el('div',m.cls,m.verdict));if(m.missing)fb.append(el('div','small mut','Missing: '+m.missing));fb.append(el('div','q',m.model));if(last)fb.append(practice(m.model));log.append(fb)}});
+ c.append(log);main.append(c);
+ if(scene.phase==='fb'){const r=el('div','row');const nx=el('button','b-red',scene.i<s.turns.length?'Next':'See my score');nx.onclick=()=>{hush();if(scene.i<s.turns.length){const t=s.turns[scene.i];scene.log.push(samOf(t));scene.phase='ask';talk();say(t.s)}else{scene.phase='end';talk()}};r.append(nx);c.append(r);log.lastChild.scrollIntoView({block:'nearest'});return}
+ if(scene.phase==='end')return endScene(c);
+ const t=s.turns[scene.i];
+ const task=el('div','task');task.append(el('b','','Your turn: '),t.task);c.append(task);
+ const out=el('div','small mut');const inp=el('input');inp.type='text';inp.placeholder='…or type your answer in French';inp.setAttribute('aria-label','Your answer');
+ const r=el('div','row');const send=el('button','b-blue b-sm','Send');const hint=el('button','b-ghost b-sm','Hint');
+ hint.onclick=()=>{hint.textContent=t.model.split(' ').slice(0,3).join(' ')+'…';hint.disabled=true};
+ const go=txt=>{txt=(txt||'').trim();if(!txt){out.textContent='I did not catch anything: try again closer to the mic, or type.';return}answer(t,txt)};
+ r.append(micBtn('Speak',({text})=>go(text),out),send,hint);send.onclick=()=>go(inp.value);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go(inp.value)}});
+ c.append(r,inp,out);if(!(E&&E.engine.ready)&&!SR)out.textContent='To answer out loud offline, download Samantha (top of the page). You can type meanwhile.';
+ log.lastChild.scrollIntoView({block:'nearest'})}
+function answer(t,txt){
+ const f=fl(txt),hits=t.keys.map(g=>g.some(k=>f.includes(fl(k).trim())));const pc=hits.filter(Boolean).length/hits.length;
+ scene.pts+=pc===1?3:pc>=.5?2:1;
+ const verdict=pc===1?GOOD[(Math.random()*GOOD.length)|0]:pc>=.5?'Pas mal ! A more natural way:':'Presque ! Here is how to say it:';
+ scene.log.push({k:'me',text:txt},{k:'fb',cls:pc===1?'ok':'no',verdict,missing:pc<1?t.keys.filter((g,k)=>!hits[k]).map(g=>g[0]).join(', '):'',model:t.model});
+ scene.i++;scene.phase='fb';markActive();save();talk();
+ say(pc===1?verdict:(pc>=.5?'Pas mal ! On peut dire : ':'Presque ! On dit : ')+t.model)}
+function endScene(c){const max=scene.s.turns.length*3,st=scene.pts>=max-1?3:scene.pts>=max*.66?2:1;ST.scenes[scene.s.id]=Math.max(ST.scenes[scene.s.id]||0,st);save();
+ const d=el('div','done');d.innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#sam"/></svg>';d.append(el('h2','',st===3?'Parfait, très naturel !':st===2?'Très bien joué !':'Bien essayé, on refait ?'),el('div','stars big','★'.repeat(st)+'☆'.repeat(3-st)));
+ const r=el('div','row');r.style.justifyContent='center';const again=el('button','b-red','Again');again.onclick=()=>startScene(scene.s);const other=el('button','b-ghost','Other situations');other.onclick=()=>{scene=null;talk()};r.append(again,other);d.append(r);c.append(d);
+ say(st===3?'Parfait ! Bravo !':st===2?'Très bien joué !':'Bien essayé ! On recommence ?')}
+
+/* ---------- Dictée: Samantha speaks, you write ---------- */
+function dict(){
+ main.innerHTML='';const pool=[...allWords().map(w=>w.ex),...DRILLS.map(d=>d.q.replace('___',d.a[0]).replace(/\s*\([^)]*\)/g,'').trim()),...SCENES.flatMap(s=>s.turns.map(t=>t.model))].filter(Boolean);
+ const tgt=pool[(Math.random()*pool.length)|0];const c=el('section','card');
+ c.append(el('div','small mut',`Dictée · ${ST.dic.ok}/${ST.dic.n} perfect`),el('h2','','Listen and write what Samantha says'));
+ const r=el('div','row');const l=el('button','b-red','Listen');l.onclick=()=>say(tgt);const sl=el('button','b-ghost','Slower');sl.onclick=()=>say(tgt,true);r.append(l,sl);
+ const inp=el('input');inp.type='text';inp.autocapitalize='off';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('aria-label','What you heard');inp.style.marginTop='14px';
+ const fb=el('div','ans');fb.hidden=true;const r2=el('div','row');const chk=el('button','b-blue','Check'),nx=el('button','b-ghost','Next');nx.hidden=true;
+ const check=()=>{if(!inp.value.trim())return;const{d,pc}=diffView(tgt,inp.value);const exact=norm(inp.value).replace(/[.!?,;:]/g,'')===norm(tgt).replace(/[.!?,;:]/g,'');ST.dic.n++;if(exact)ST.dic.ok++;markActive();save();
+  fb.innerHTML='';fb.hidden=false;fb.append(el('div',exact?'ok':'no',exact?'Parfait, zéro faute !':pc>=80?'Presque ! Check the accents and the red words:':'Here is the sentence:'),el('div','q',tgt),d);chk.hidden=true;nx.hidden=false;nx.focus()};
+ chk.onclick=check;nx.onclick=dict;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chk.hidden?dict():check()}});
+ r2.append(chk,nx);c.append(r,inp,r2,fb);main.append(c)}
+
+/* ---------- import & settings ---------- */
+function sync(){
+ main.innerHTML='';const c=el('section','card');
+ c.append(el('h2','','Bring your words and mistakes here'),el('p','mut','In the online Samantha app (with internet), press Offline pack: it copies a code. Paste it below. Do it now and then to bring your newest words.'));
+ const ta=el('textarea');ta.placeholder='Paste the Offline pack code here';ta.setAttribute('aria-label','Offline pack code');const msg=el('p','small');
+ const b=el('button','b-red','Import');b.onclick=()=>{try{const p=JSON.parse(ta.value.trim());if(!p||!Array.isArray(p.words))throw 0;
+  const clean=w=>({fr:String(w.fr||''),ipa:String(w.ipa||''),en:String(w.en||''),ex:String(w.ex||''),exen:String(w.exen||''),tip:String(w.tip||''),d:String(w.d||'')});
+  const have=new Set(ST.words.map(w=>w.fr));let nw=0;for(const w of p.words.map(clean))if(w.fr&&!have.has(w.fr)){ST.words.push(w);have.add(w.fr);nw++}
+  const mk=new Set(ST.mistakes.map(m=>m.wrong+'|'+m.right));let nm=0;for(const m of (p.mistakes||[])){const x={wrong:String(m.wrong||''),right:String(m.right||''),why:String(m.why||'')};if(x.right&&!mk.has(x.wrong+'|'+x.right)){ST.mistakes.push(x);mk.add(x.wrong+'|'+x.right);nm++}}
+  save();ta.value='';msg.className='small ok';msg.textContent=`Imported ${nw} new words and ${nm} mistakes.`}catch(e){msg.className='small no';msg.textContent='That code does not look right. Copy it again from the online app.'}};
+ const r=el('div','row');r.append(b);c.append(ta,r,msg);
+ const s=el('section','card');s.append(el('h2','','Voice'));
+ const es=E?E.engine.state:'unsupported';
+ s.append(el('p','small '+(es==='ready'?'ok':'mut'),es==='ready'?'Samantha\'s voice and ears are on this device: everything works offline.':es==='unsupported'?'Open the app from its web address to download Samantha\'s own voice.':'Samantha\'s own voice is not downloaded yet (button at the top of the page).'));
+ const mode=el('select');[['samantha','Samantha (built in: a woman from France)'],['device','This device\'s French voice']].forEach(([v,l])=>{const o=el('option','',l);o.value=v;mode.append(o)});mode.value=ST.voiceMode;mode.onchange=()=>{ST.voiceMode=mode.value;save();sync()};
+ const sel=el('select');sel.setAttribute('aria-label','Device voice');const fill=()=>{sel.innerHTML='';const vs=frVoices();if(!vs.length){sel.append(el('option','','No French (France) voice on this device'))}for(const v of vs){const o=el('option','',v.name+(FEM.test(v.name)?' (female)':'')+(v.localService?'':' (needs internet)'));o.value=v.name;sel.append(o)}const p=pickVoice();if(p)sel.value=p.name};fill();if(hasTTS)speechSynthesis.onvoiceschanged=fill;
+ sel.onchange=()=>{ST.voice=sel.value;save()};
+ const rate=el('select');[['0.85','Slow'],['0.95','A bit slower'],['1.05','Native speed']].forEach(([v,l])=>{const o=el('option','',l);o.value=v;rate.append(o)});rate.value=String(ST.rate);if(!rate.value)rate.value='0.95';rate.onchange=()=>{ST.rate=+rate.value;save()};
+ const l0=el('label','','Who speaks');l0.append(mode);const l1=el('label','','Device voice (used before the download, or if you pick it)');l1.append(sel);const l2=el('label','','Speed');l2.append(rate);
+ const t=el('button','b-ghost b-sm','Test');t.onclick=()=>say("Coucou, c'est Samantha ! On pratique un peu ?");const tr=el('div','row');tr.append(t);
+ if(es==='ready'){const rm=el('button','b-ghost b-sm','Remove the download (frees about 177 MB)');rm.onclick=()=>{if(rm.dataset.sure){caches.delete(E.CACHE).then(()=>location.reload())}else{rm.dataset.sure='1';rm.textContent='Press again to remove it'}};tr.append(rm)}
+ s.append(l0,l1,l2,tr);
+ const i=el('section','card');i.append(el('h2','','Install it'),el('p','small mut','iPhone/iPad: open this page in Safari → Share → Add to Home Screen. Android: Chrome menu → Install app. Computer: the install icon at the end of Chrome or Edge\'s address bar. Open it once with internet and press Download at the top: after that everything (voice, listening, exercises) works with no internet.'));
+ const st=el('p','small mut');st.id='swst';i.append(st);
+ main.append(c,s,i);updSW()}
+
+function updSW(){const e=$('swst');if(!e)return;e.textContent=!('serviceWorker' in navigator)||location.protocol==='file:'?'Opened as a file: it already works offline on this computer.':navigator.serviceWorker.controller?'Saved for offline use on this device (ready).':'Saving for offline use…'}
+
+/* ---------- tabs ---------- */
+const VIEWS={talk,words,gram,dict,mist,sync};
+function go(t){for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',String(b.dataset.t===t));(VIEWS[t]||talk)();if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.t);
+go((location.hash||'#talk').slice(1));
+if(hasTTS){speechSynthesis.getVoices()}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(updSW).catch(()=>{})}
+if(location.protocol!=='file:'){import('./engine.js').then(m=>{E=m;m.engine.onchange=s=>{renderEng();if(s==='ready'&&!scene){const t=document.querySelector('nav button[aria-selected=true]');if(t&&t.dataset.t==='sync')sync()}};m.totalMB().then(n=>{prog.mb=n;renderEng()}).catch(()=>{});m.check()}).catch(()=>renderEng())}else renderEng();
+}
+</script>
+</body>
+</html>

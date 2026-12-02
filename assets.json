@@ -1,0 +1,74 @@
+[
+{
+"u": "tts-worker.js",
+"n": 2795
+},
+{
+"u": "stt-worker.js",
+"n": 1151
+},
+{
+"u": "engine/ort-wasm-simd-threaded.mjs",
+"n": 24381
+},
+{
+"u": "engine/ort-wasm-simd-threaded.wasm",
+"n": 14264838
+},
+{
+"u": "engine/ort.wasm.min.mjs",
+"n": 50195
+},
+{
+"u": "engine/piper_phonemize.data",
+"n": 18077249
+},
+{
+"u": "engine/piper_phonemize.js",
+"n": 158217
+},
+{
+"u": "engine/piper_phonemize.wasm",
+"n": 635212
+},
+{
+"u": "engine/transformers.min.js",
+"n": 587917
+},
+{
+"u": "models/fr_FR-siwis-medium.onnx",
+"n": 63201294
+},
+{
+"u": "models/fr_FR-siwis-medium.onnx.json",
+"n": 4875
+},
+{
+"u": "models/whisper-base/config.json",
+"n": 2243
+},
+{
+"u": "models/whisper-base/generation_config.json",
+"n": 3832
+},
+{
+"u": "models/whisper-base/preprocessor_config.json",
+"n": 339
+},
+{
+"u": "models/whisper-base/tokenizer.json",
+"n": 2480466
+},
+{
+"u": "models/whisper-base/tokenizer_config.json",
+"n": 282682
+},
+{
+"u": "models/whisper-base/onnx/decoder_model_merged_quantized.onnx",
+"n": 53693315
+},
+{
+"u": "models/whisper-base/onnx/encoder_model_quantized.onnx",
+"n": 23201314
+}
+]

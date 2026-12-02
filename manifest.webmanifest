@@ -1,0 +1,2 @@
+{"name":"Samantha Offline","short_name":"Samantha","description":"French practice that works without internet: words, grammar, your mistakes, pronunciation.","start_url":"./index.html#words","scope":"./","display":"standalone","background_color":"#2340ff","theme_color":"#2340ff","lang":"fr",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
